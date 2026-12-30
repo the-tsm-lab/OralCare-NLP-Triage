@@ -1,0 +1,74 @@
+[
+  {
+    "category": "Oral-Systemic Connection",
+    "question": "How does periodontal disease affect diabetes and blood sugar control?",
+    "synonyms": "gum disease diabetes glycemic control HbA1c insulin resistance inflammation",
+    "answer": "Periodontitis and diabetes share a bidirectional relationship. Chronic periodontal inflammation releases systemic pro-inflammatory cytokines (such as IL-6 and TNF-alpha) that worsen insulin resistance, while poorly controlled blood glucose impairs neutrophil function and accelerates alveolar bone loss."
+  },
+  {
+    "category": "Oral-Systemic Connection",
+    "question": "Is there a link between gum disease and cardiovascular or heart disease?",
+    "synonyms": "periodontitis heart disease atherosclerosis stroke bacteremia cardiac",
+    "answer": "Oral bacteria from inflamed periodontal pockets (such as Porphyromonas gingivalis) can enter the bloodstream during chewing or brushing, contributing to systemic endothelial inflammation and atheromatous plaque instability. Maintaining periodontal health helps reduce systemic inflammatory burden."
+  },
+  {
+    "category": "Oral-Systemic Connection",
+    "question": "How does poor oral health impact older adults and neurodegenerative risk?",
+    "synonyms": "elderly aging Alzheimer dementia tooth loss chewing cognitive decline",
+    "answer": "Chronic untreated periodontitis and severe tooth loss in older adults are associated with persistent low-grade systemic neuroinflammation, nutritional deficits from impaired mastication, and accelerated cognitive decline."
+  },
+  {
+    "category": "Periodontal Health",
+    "question": "Why do my gums bleed when brushing or flossing?",
+    "synonyms": "bleeding gums gingival hemorrhage gingivitis plaque tartar swollen gums",
+    "answer": "Bleeding on brushing is the primary clinical sign of plaque-induced gingivitis or early periodontitis. Plaque biofilm along the gingival margin triggers local vascular dilation and inflammation. Professional scaling and consistent twice-daily brushing with interdental cleaning typically resolve gingivitis within 1–2 weeks."
+  },
+  {
+    "category": "Periodontal Health",
+    "question": "What is the difference between gingivitis and periodontitis?",
+    "synonyms": "gum infection bone loss pocket depth loose teeth irreversible",
+    "answer": "Gingivitis is reversible inflammation confined to the gingival soft tissue without loss of attachment. Periodontitis occurs when inflammation progresses deeper, causing irreversible destruction of the periodontal ligament and supporting alveolar bone, leading to periodontal pockets and tooth mobility."
+  },
+  {
+    "category": "Xerostomia & Salivary Health",
+    "question": "What causes chronic dry mouth (xerostomia) and how is it managed?",
+    "synonyms": "dry mouth hyposalivation medications salivary flow cavities saliva substitute",
+    "answer": "Xerostomia is most commonly caused by medications (antihypertensives, antidepressants, antihistamines), salivary gland hypofunction, dehydration, or head-and-neck radiation. Management includes frequent water sipping, sugar-free xylitol lozenges, salivary substitutes, and high-fluoride toothpaste to prevent root caries."
+  },
+  {
+    "category": "Xerostomia & Salivary Health",
+    "question": "Why does dry mouth increase the risk of tooth decay and fungal infections?",
+    "synonyms": "cavities caries candidiasis thrush saliva buffer antimicrobial",
+    "answer": "Saliva buffers plaque acids, remineralizes enamel with calcium and phosphate ions, and contains antimicrobial proteins (lysozyme, lactoferrin, histatins). When salivary flow drops below 0.2 mL/min, rapid cervical caries and oral candidiasis become much more frequent."
+  },
+  {
+    "category": "Post-Operative Dental Care",
+    "question": "How do I prevent dry socket (alveolar osteitis) after a tooth extraction?",
+    "synonyms": "tooth removal extraction clot pain smoking straw rinsing",
+    "answer": "To protect the blood clot inside the extraction socket, bite firmly on damp gauze for 30–45 minutes, avoid smoking, spitting forcefully, or drinking through a straw for at least 72 hours, and perform gentle warm saline rinses starting 24 hours after surgery."
+  },
+  {
+    "category": "Post-Operative Dental Care",
+    "question": "What is normal pain and swelling after wisdom tooth removal vs. infection?",
+    "synonyms": "third molar surgery swelling peak trismus pus fever",
+    "answer": "Post-extraction swelling normally peaks at 48–72 hours and gradually subsides with cold compresses during the first 24 hours. Pain or swelling that worsens after day 3, accompanied by foul discharge, bad taste, or fever, indicates alveolar osteitis or secondary infection requiring dental evaluation."
+  },
+  {
+    "category": "Oral Mucosal Screening",
+    "question": "When should a mouth ulcer or white/red patch be evaluated by a dentist or specialist?",
+    "synonyms": "canker sore ulcer leukoplakia erythroplakia oral cancer biopsy 2 weeks",
+    "answer": "Traumatic ulcers or recurrent aphthous stomatitis typically heal within 7–14 days. Any solitary oral ulcer, indurated lump, or persistent white/red patch (leukoplakia/erythroplakia) lasting longer than 14 days without healing requires prompt clinical examination and possible biopsy."
+  },
+  {
+    "category": "Preventive Dentistry",
+    "question": "How does fluoride prevent dental caries and tooth sensitivity?",
+    "synonyms": "toothpaste fluorapatite remineralization enamel sensitivity",
+    "answer": "Topical fluoride integrates into demineralized enamel hydroxyapatite crystals to form acid-resistant fluorapatite, inhibits bacterial enolase enzymes, and occludes exposed dentinal tubules to reduce thermal sensitivity."
+  },
+  {
+    "category": "Endodontics & Tooth Pain",
+    "question": "What does sharp pain to cold vs. throbbing pain to hot drinks indicate?",
+    "synonyms": "toothache pulpitis hot cold sensitivity root canal",
+    "answer": "Brief sharp pain triggered by cold or sweets that subsides immediately suggests reversible pulpitis or dentinal hypersensitivity. Lingering, spontaneous throbbing pain—especially worsened by heat and relieved by cold—indicates irreversible pulpitis requiring endodontic evaluation."
+  }
+]
