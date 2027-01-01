@@ -33,6 +33,75 @@ for i, item in enumerate(faq_data):
         st.error(f"FAQ record {i + 1} is missing required fields.")
         st.stop()
 
+# --- TEXT NORMALIZATION & NEGATION-AWARE TRIAGE ---
+def normalize_text(text: str) -> str:
+    t = text.lower()
+    for a, b in (("\u2019", "'"), ("\u2018", "'"), ("\u201c", '"'), ("\u201d", '"')):
+        t = t.replace(a, b)
+    t = re.sub(r"\b(can|won|don|doesn|didn)\s?t\b", lambda m: m.group(1) + "'t", t)
+    return " ".join(t.split())
+
+NEG_PATTERN = re.compile(
+    r"\b(no|not|without|never|denies|free of|don't have|do not have|doesn't have|does not have|didn't have|have no|has no)\b(?:\W+\w+){0,3}\W*$"
+)
+
+def is_negated(text: str, start: int) -> bool:
+    return bool(NEG_PATTERN.search(text[max(0, start - 40):start]))
+
+NOUNS = r"(?:face|facial|neck|jaw|tongue|throat)"
+EMERGENCY_PATTERNS = [
+    (r"\b(?:can't|cannot|can not|unable to|hard to|trouble|difficulty|struggling to)\s+(?:breathe|breathing)\b", "Breathing difficulty"),
+    (r"\bshort(?:ness)? of breath\b", "Breathing difficulty"),
+    (r"\b(?:can't|cannot|can not|unable to|hard to|trouble|difficulty)\s+(?:swallow|swallowing)\b", "Difficulty swallowing"),
+    (rf"\b{NOUNS}\b(?:\W+\w+){{0,4}}?\W+(?:swollen|swelling|swelled)\b", "Face / neck / jaw / tongue swelling"),
+    (rf"\b(?:swollen|swelling|swelled)\b(?:\W+\w+){{0,4}}?\W+\b{NOUNS}\b", "Face / neck / jaw / tongue swelling"),
+    (r"\bswelling\b(?:\W+\w+){{0,4}}?\W+(?:rapidly|quickly|fast|spreading|getting worse)\b", "Rapidly progressing swelling"),
+    (r"\b(?:uncontrolled|heavy|severe|profuse)\s+bleeding\b", "Uncontrolled bleeding"),
+    (r"\bbleeding\b(?:\W+\w+){{0,6}?\W+(?:won't|will not|not|can't|cannot)\s+(?:stop|stopping)\b", "Uncontrolled bleeding"),
+    (r"\b(?:can't|cannot|won't|will not)\s+stop\w*\s+(?:the\s+)?bleeding\b", "Uncontrolled bleeding"),
+]
+
+LESION_PATTERN = r"(?:ulcers?|sores?|lesions?|patch(?:es)?|lumps?|growths?|pain|bleeding)"
+INFECTION_PATTERNS = [
+    (r"\b(?:pus|abscess|draining)\b", "Possible localized dental infection"),
+    (r"\b(?:fever|febrile|chills)\b", "Possible systemic infection"),
+    (r"\b(?:can't|cannot|unable to|trouble|difficulty)\s+(?:open|opening)\s+(?:my\s+)?(?:mouth|jaw)\b", "Trouble opening mouth (possible deep infection)"),
+]
+
+WORDNUM = {
+    "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+    "twelve": 12, "couple": 2, "few": 3
+}
+UNIT_DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
+DUR_PATTERN = re.compile(r"\b(\d+(?:\.\d+)?|" + "|".join(WORDNUM) + r")(?:\s+of)?\s*(days?|weeks?|months?|years?)\b")
+
+def longest_duration_days(text: str) -> float:
+    best = 0.0
+    for m in DUR_PATTERN.finditer(text):
+        n = m.group(1)
+        n = float(n) if n[0].isdigit() else WORDNUM[n]
+        best = max(best, n * UNIT_DAYS[m.group(2).rstrip("s")])
+    return best
+
+def check_triage_flags(query: str):
+    q = normalize_text(query)
+    emerg, urgent = [], []
+    for pat, label in EMERGENCY_PATTERNS:
+        for m in re.finditer(pat, q):
+            if not is_negated(q, m.start()):
+                emerg.append(label)
+                break
+    lesion_hit = any(not is_negated(q, m.start()) for m in re.finditer(r"\b" + LESION_PATTERN + r"\b", q))
+    if lesion_hit and longest_duration_days(q) >= 14:
+        urgent.append("Symptom/lesion lasting 2 weeks or more")
+    for pat, label in INFECTION_PATTERNS:
+        for m in re.finditer(pat, q):
+            if not is_negated(q, m.start()):
+                urgent.append(label)
+                break
+    return list(dict.fromkeys(emerg)), list(dict.fromkeys(urgent))
+
 # --- CLINICAL SYNONYM NORMALIZER (WORD-BOUNDARY SAFE) ---
 CLINICAL_SYNONYMS = {
     "bleeding gums": "bleeding gums gingival hemorrhage gingivitis",
@@ -48,38 +117,11 @@ CLINICAL_SYNONYMS = {
 }
 
 def preprocess_text(text: str) -> str:
-    cleaned = re.sub(r"[^a-zA-Z0-9\s-]", " ", text.lower())
+    cleaned = re.sub(r"[^a-zA-Z0-9\s-]", " ", normalize_text(text))
     for colloquial, clinical in CLINICAL_SYNONYMS.items():
         if re.search(r"\b" + re.escape(colloquial) + r"\b", cleaned):
             cleaned += f" {clinical}"
     return " ".join(cleaned.split())
-
-# --- TWO-TIER KEYWORD TRIAGE RULES (HEURISTIC PROTOTYPE) ---
-EMERGENCY_PATTERNS = [
-    (r"\b(difficulty|trouble|hard)\s+(breathing|breathe)\b", "Breathing difficulty"),
-    (r"\b(can't|cannot)\s+breathe\b", "Breathing difficulty"),
-    (r"\b(difficulty|trouble)\s+swallowing\b", "Difficulty swallowing"),
-    (r"\b(can't|cannot)\s+swallow\b", "Inability to swallow"),
-    (r"\b(swelling|swollen)\s+(rapidly|quickly)\b", "Rapidly progressing swelling"),
-    (r"\b(face|facial|neck|jaw)\s+swelling\b", "Facial / neck swelling"),
-    (r"\b(swollen)\s+(face|neck|jaw)\b", "Facial / neck swelling"),
-    (r"\b(uncontrolled|won't stop|heavy)\s+bleeding\b", "Uncontrolled bleeding")
-]
-
-PROMPT_DENTAL_PATTERNS = [
-    (r"\b(ulcer|sore|lesion|patch|lump|pain|bleeding)\b.*\b(2|two|3|three|4|four)\s+weeks\b", "Lesion/symptom duration flag (≥ 2 weeks)"),
-    (r"\b(2|two|3|three|4|four)\s+weeks\b.*\b(ulcer|sore|lesion|patch|lump|pain|bleeding)\b", "Lesion/symptom duration flag (≥ 2 weeks)"),
-    (r"\b(ulcer|sore|lesion|patch|lump|pain|bleeding)\b.*\b(14|1[5-9]|[2-9][0-9])\s+days\b", "Lesion/symptom duration flag (≥ 14 days)"),
-    (r"\b(14|1[5-9]|[2-9][0-9])\s+days\b.*\b(ulcer|sore|lesion|patch|lump|pain|bleeding)\b", "Lesion/symptom duration flag (≥ 14 days)"),
-    (r"\b(pus|abscess|draining)\b", "Possible localized dental infection"),
-    (r"\b(fever|febrile|chills)\b", "Possible systemic infection")
-]
-
-def check_triage_flags(query: str):
-    q_lower = query.lower()
-    emergency_hits = [label for pattern, label in EMERGENCY_PATTERNS if re.search(pattern, q_lower)]
-    dental_hits = [label for pattern, label in PROMPT_DENTAL_PATTERNS if re.search(pattern, q_lower)]
-    return list(dict.fromkeys(emergency_hits)), list(dict.fromkeys(dental_hits))
 
 # --- SIDEBAR ---
 with st.sidebar:
@@ -182,7 +224,10 @@ if prompt:
     best_idx = int(ranked_indices[0])
     best_score = float(sims[best_idx])
 
-    if best_score >= sim_threshold:
+    if emergency_flags:
+        response_text = "Please seek emergency medical care now. This tool cannot assist with acute emergency symptoms."
+        cat, related_qs = None, []
+    elif best_score >= sim_threshold:
         matched = faq_data[best_idx]
         related_qs = [
             faq_data[int(idx)]["question"]
